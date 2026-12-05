@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ЛР1 -- вариант 18</title>
+</head>
+<body>
+    <h1>Обработка изображения</h1>
+    <p>Вариант 18: периодический фильтр sin/cos</p>
+
+    <form method="post" enctype="multipart/form-data">
+        <label for="image">Изображение:</label>
+        <input
+            type="file"
+            id="image"
+            name="image"
+            accept="image/png, image/jpeg"
+            required
+        >
+        <label for="period">Период, пиксели:</label>
+        <input
+            type="number"
+            id="period"
+            name="period"
+            min="1"
+            step="1"
+            value="{{ period | default(100) }}"
+            required
+        >
+        <label for="function">Функция:</label>
+        <select id="function" name="function">
+            <option value="sin"
+                {% if function_name | default("sin") == "sin" %}selected{% endif %}>
+                Синус
+            </option>
+
+            <option value="cos"
+                {% if function_name | default("sin") == "cos" %}selected{% endif %}>
+                Косинус
+            </option>
+        </select>
+        <label for="axis">Направление изменения:</label>
+        <select id="axis" name="axis">
+            <option value="x"
+                {% if axis | default("x") == "x" %}selected{% endif %}>
+                Вертикальные полосы
+            </option>
+
+            <option value="y"
+                {% if axis | default("x") == "y" %}selected{% endif %}>
+                Горизонтальные полосы
+            </option>
+        </select>
+        <label for="captcha_answer">
+            Проверка: сколько будет {{ captcha_question }}?
+        </label>
+        <input
+            type="number"
+            id="captcha_answer"
+            name="captcha_answer"
+            required
+        >
+        <button type="submit">Загрузить</button>
+    </form>
+
+    {% if original_image and processed_image %}
+        <div style="display: flex; gap: 20px;">
+            <div style="width: 50%;">
+                <h2>Оригинал</h2>
+                <img
+                    src="data:image/png;base64,{{ original_image }}"
+                    alt="Исходное изображение"
+                    style="width: 80%;"
+                >
+                <h3>Распределение цветов</h3>
+                <img
+                    src="data:image/png;base64,{{ original_histogram }}"
+                    alt="RGB-гистограмма оригинала"
+                    style="width: 80%;"
+                >
+            </div>
+
+            <div style="width: 50%;">
+                <h2>Результат</h2>
+                <img
+                    src="data:image/png;base64,{{ processed_image }}"
+                    alt="Обработанное изображение"
+                    style="width: 80%;"
+                >
+                <h3>Распределение цветов</h3>
+                <img
+                    src="data:image/png;base64,{{ processed_histogram }}"
+                    alt="RGB-гистограмма результата"
+                    style="width: 80%;"
+                >
+            </div>
+        </div>
+    {% endif %}
+</body>
+</html>
