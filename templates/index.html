@@ -1,101 +1,186 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ЛР1 -- вариант 18</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ЛР1 — вариант 18</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
 </head>
+
 <body>
-    <h1>Обработка изображения</h1>
-    <p>Вариант 18: периодический фильтр sin/cos</p>
+    <main class="container py-4">
+        <h1 class="h2">Обработка изображения</h1>
+        <p class="text-secondary">
+            Вариант 18: периодический фильтр sin/cos
+        </p>
 
-    <form method="post" enctype="multipart/form-data">
-        <label for="image">Изображение:</label>
-        <input
-            type="file"
-            id="image"
-            name="image"
-            accept="image/png, image/jpeg"
-            required
+        <form
+            method="post"
+            enctype="multipart/form-data"
+            class="bg-body-tertiary border rounded p-3 mb-4"
         >
-        <label for="period">Период, пиксели:</label>
-        <input
-            type="number"
-            id="period"
-            name="period"
-            min="1"
-            step="1"
-            value="{{ period | default(100) }}"
-            required
-        >
-        <label for="function">Функция:</label>
-        <select id="function" name="function">
-            <option value="sin"
-                {% if function_name | default("sin") == "sin" %}selected{% endif %}>
-                Синус
-            </option>
+            <div class="row g-3">
+                <div class="col-12">
+                    <label for="image" class="form-label">
+                        Изображение
+                    </label>
+                    <input
+                        type="file"
+                        id="image"
+                        name="image"
+                        accept="image/png,image/jpeg"
+                        class="form-control"
+                        required
+                    >
+                </div>
 
-            <option value="cos"
-                {% if function_name | default("sin") == "cos" %}selected{% endif %}>
-                Косинус
-            </option>
-        </select>
-        <label for="axis">Направление изменения:</label>
-        <select id="axis" name="axis">
-            <option value="x"
-                {% if axis | default("x") == "x" %}selected{% endif %}>
-                Вертикальные полосы
-            </option>
+                <div class="col-md-4">
+                    <label for="period" class="form-label">
+                        Период, пиксели
+                    </label>
+                    <input
+                        type="number"
+                        id="period"
+                        name="period"
+                        min="1"
+                        step="1"
+                        value="{{ period | default(100) }}"
+                        class="form-control"
+                        required
+                    >
+                </div>
 
-            <option value="y"
-                {% if axis | default("x") == "y" %}selected{% endif %}>
-                Горизонтальные полосы
-            </option>
-        </select>
-        <label for="captcha_answer">
-            Проверка: сколько будет {{ captcha_question }}?
-        </label>
-        <input
-            type="number"
-            id="captcha_answer"
-            name="captcha_answer"
-            required
-        >
-        <button type="submit">Загрузить</button>
-    </form>
+                <div class="col-md-4">
+                    <label for="function" class="form-label">
+                        Функция
+                    </label>
+                    <select
+                        id="function"
+                        name="function"
+                        class="form-select"
+                    >
+                        <option
+                            value="sin"
+                            {% if function_name | default("sin") == "sin" %}
+                                selected
+                            {% endif %}
+                        >
+                            Синус
+                        </option>
+                        <option
+                            value="cos"
+                            {% if function_name | default("sin") == "cos" %}
+                                selected
+                            {% endif %}
+                        >
+                            Косинус
+                        </option>
+                    </select>
+                </div>
 
-    {% if original_image and processed_image %}
-        <div style="display: flex; gap: 20px;">
-            <div style="width: 50%;">
-                <h2>Оригинал</h2>
-                <img
-                    src="data:image/png;base64,{{ original_image }}"
-                    alt="Исходное изображение"
-                    style="width: 80%;"
-                >
-                <h3>Распределение цветов</h3>
-                <img
-                    src="data:image/png;base64,{{ original_histogram }}"
-                    alt="RGB-гистограмма оригинала"
-                    style="width: 80%;"
-                >
+                <div class="col-md-4">
+                    <label for="axis" class="form-label">
+                        Направление полос
+                    </label>
+                    <select id="axis" name="axis" class="form-select">
+                        <option
+                            value="x"
+                            {% if axis | default("x") == "x" %}selected{% endif %}
+                        >
+                            Вертикальные
+                        </option>
+                        <option
+                            value="y"
+                            {% if axis | default("x") == "y" %}selected{% endif %}
+                        >
+                            Горизонтальные
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-12">
+                    <div class="form-check">
+                        <input
+                            type="checkbox"
+                            id="add_timestamp"
+                            name="add_timestamp"
+                            class="form-check-input"
+                            {% if add_timestamp %}checked{% endif %}
+                        >
+                        <label for="add_timestamp" class="form-check-label">
+                            Добавить дату и время
+                        </label>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <div class="row g-2 align-items-center">
+                        <label
+                            for="captcha_answer"
+                            class="col-auto col-form-label text-nowrap"
+                        >
+                            Проверка: {{ captcha_question }} =
+                        </label>
+
+                        <div class="col-3 col-sm-2">
+                            <input
+                                type="number"
+                                id="captcha_answer"
+                                name="captcha_answer"
+                                class="form-control"
+                                required
+                            >
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">
+                        Обработать
+                    </button>
+                </div>
             </div>
+        </form>
 
-            <div style="width: 50%;">
-                <h2>Результат</h2>
-                <img
-                    src="data:image/png;base64,{{ processed_image }}"
-                    alt="Обработанное изображение"
-                    style="width: 80%;"
-                >
-                <h3>Распределение цветов</h3>
-                <img
-                    src="data:image/png;base64,{{ processed_histogram }}"
-                    alt="RGB-гистограмма результата"
-                    style="width: 80%;"
-                >
+        {% if original_image and processed_image %}
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <h2 class="h4">Оригинал</h2>
+                    <img
+                        src="data:image/png;base64,{{ original_image }}"
+                        alt="Исходное изображение"
+                        class="img-fluid w-100 rounded border"
+                    >
+
+                    <h3 class="h6 mt-3">Распределение цветов</h3>
+                    <img
+                        src="data:image/png;base64,{{ original_histogram }}"
+                        alt="RGB-гистограмма оригинала"
+                        class="img-fluid w-100"
+                    >
+                </div>
+
+                <div class="col-md-6">
+                    <h2 class="h4">Результат</h2>
+                    <img
+                        src="data:image/png;base64,{{ processed_image }}"
+                        alt="Обработанное изображение"
+                        class="img-fluid w-100 rounded border"
+                    >
+
+                    <h3 class="h6 mt-3">Распределение цветов</h3>
+                    <img
+                        src="data:image/png;base64,{{ processed_histogram }}"
+                        alt="RGB-гистограмма результата"
+                        class="img-fluid w-100"
+                    >
+                </div>
             </div>
-        </div>
-    {% endif %}
+        {% endif %}
+    </main>
 </body>
 </html>

@@ -1,11 +1,16 @@
-from flask import Flask, render_template, request, send_file, session
-from PIL import Image, UnidentifiedImageError
+from flask import Flask, render_template, request, send_file, session, make_response
+from PIL import Image, ImageDraw, ImageFont, UnidentifiedImageError
 from io import BytesIO
 from matplotlib.figure import Figure
+from datetime import datetime, date
 import os
 import secrets
 import numpy as np
 import base64
+import hashlib
+import re
+
+VERIFY_TOKEN = "TUSUR-KARTASHOV-20261215-426BA8F3"
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = (
@@ -95,6 +100,61 @@ def create_captcha() -> str:
 
     return f"{first} + {second}"
 
+def add_timestamp_to_image(picture: Image.Image) -> Image.Image:
+    result = picture.copy()
+    timestamp = datetime.now().strftime("%d.%m.%Y %H:%M:%S")
+
+    draw = ImageDraw.Draw(result)
+    font = ImageFont.load_default(size=20)
+
+    draw.text(
+        (10, 10),
+        timestamp,
+        font=font,
+        fill="white",
+        stroke_width=2,
+        stroke_fill="black"
+    )
+
+    return result
+
+def normalize_html(html: str) -> str:
+    lines = [line.strip() for line in html.split("\n")]
+    lines = [line for line in lines if line]
+    lines = [re.sub(r"\s+", " ", line) for line in lines]
+
+    return "\n".join(lines)
+
+
+@app.route("/verify")
+def verify():
+    today = date.today().isoformat()
+
+    html = f"""
+    <!DOCTYPE html>
+    <html lang="ru">
+    <head>
+        <meta charset="UTF-8">
+        <title>Верификация</title>
+    </head>
+    <body>
+        <h1>Верификация приложения</h1>
+        <p>Token: {VERIFY_TOKEN}</p>
+        <p>Date: {today}</p>
+    </body>
+    </html>
+    """
+
+    normalized = normalize_html(html)
+    body_hash = hashlib.sha256(
+        normalized.encode("utf-8")
+    ).hexdigest()
+
+    response = make_response(html)
+    response.headers["X-Verify-Hash"] = body_hash
+
+    return response
+
 @app.route("/", methods=["GET", "POST"])
 def index():
     if request.method == "POST":
@@ -132,6 +192,11 @@ def index():
             return "Неизвестное направление", 400
 
         processed_picture = apply_wave(picture, period, function_name, axis)
+        add_timestamp = request.form.get("add_timestamp") == "on"
+
+        if add_timestamp:
+            processed_picture = add_timestamp_to_image(processed_picture)
+
         return render_template(
             "index.html",
             original_image=image_to_base64(picture),
@@ -142,6 +207,7 @@ def index():
             function_name=function_name,
             axis=axis,
             captcha_question=create_captcha(),
+            add_timestamp=add_timestamp,
         )
 
     return render_template("index.html", captcha_question=create_captcha())
